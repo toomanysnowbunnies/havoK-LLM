@@ -13,9 +13,10 @@
 - `scripts/server/serve.cjs` - local HTTP server and backend manager (all app APIs live here).
 - `scripts/workers/` - local worker processes (TTS uses `tts-kokoro-worker.mjs`).
 - `app/tts-runtime` - portable Kokoro TTS runtime (`kokoro-js`, `espeak-ng`).
-- `native/` - C# WinForms + WebView2 launcher; build with `native/build.ps1`.
-- `installer/havoK-LLM.iss` - Inno Setup script for the Windows installer.
+- `installer/havoK-LLM.iss` - Inno Setup script for the Windows installer (web UI).
 - `installer/portable/make-package.mjs` - Linux/macOS portable package builder.
+
+There is no native window any more: the app is the local web UI, opened in the browser. `windows.bat` (or the installed shortcut) starts the server and opens `http://localhost:1420`.
 
 ## Conventions
 

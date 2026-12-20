@@ -1,4 +1,4 @@
-# Downloaded AI models
+﻿# Downloaded AI models
 app/models/
 app/openvino-models/
 app/llm-models/
@@ -51,11 +51,3 @@ installer/dist/
 .DS_Store
 ._*
 Thumbs.db
-
-# Native launcher build artifacts (rebuild with native/build.ps1)
-/havoK-LLM.exe
-/WebView2Loader.dll
-/Microsoft.Web.WebView2.Core.dll
-/Microsoft.Web.WebView2.WinForms.dll
-app/frontend/.agents/
-app/frontend/.active_modules_os

@@ -131,7 +131,6 @@ Known-good image models available from the Model Manager:
 
 ```
 havoK-LLM/
-├── havoK-LLM.exe              # Native Windows app window (WebView2 launcher)
 ├── windows.bat                # Windows Launcher (browser UI)
 ├── linux.sh                   # Linux Launcher (Terminal entrypoint)
 ├── mac.sh                     # macOS Launcher (Terminal entrypoint)
@@ -139,8 +138,8 @@ havoK-LLM/
 ├── .gitignore                 # Excludes models and output images from version control
 ├── README.md                  # Detailed system documentation
 ├── assets/
-│   └── branding/logo/         # havoK skull mark and social assets
-├── native/                    # C# source for the native Windows launcher + WebView2 libs
+│   └── branding/logo/         # havoK skull mark and app icon
+├── installer/                 # Inno Setup script + portable Linux/macOS packaging
 ├── scripts/
 │   ├── setup/                 # Platform setup and backend installers
 │   ├── reset/                 # Clean install & environment repair
@@ -165,10 +164,9 @@ Ensure you have a modern web browser installed. Follow the quick guide below for
 
 ### Windows Setup
 
-1. **Launch:** Double-click **`havoK-LLM.exe`** (native window) or **`windows.bat`** (browser UI).
+1. **Launch:** Double-click **`windows.bat`**.
    > [!NOTE]
    > On the first run, the script will automatically download a portable Node.js runtime and configure pre-compiled GPU/CPU backend binaries.
-   > The native window uses the Microsoft **WebView2** runtime. Windows 11 ships it; on older Windows 10 machines the launcher offers to install it using the bundled bootstrapper in `native/tools/` (that install needs internet). The full runtime is not bundled because it is several hundred MB by itself.
 2. **Add Models:** Drop `.safetensors`, `.gguf`, or `.ckpt` weights into `app/models/` (or download them via the **Model Manager** tab in the UI).
 3. **Generate:** Open `http://localhost:1420` in your browser, select your model, and write a prompt.
 
@@ -180,8 +178,7 @@ Ensure you have a modern web browser installed. Follow the quick guide below for
 Build (or grab) **`installer/dist/havoK-LLM-Setup-<version>.exe`** and run it on the target machine:
 
 - Installs per-user into `%LOCALAPPDATA%\havoK LLM` - **no administrator rights needed**
-- Adds Start Menu and (optionally) desktop shortcuts for the native window
-- Installs the Microsoft **WebView2** runtime automatically when it is missing (the bundled bootstrapper needs internet for that step; Windows 11 already has it)
+- Adds Start Menu and (optionally) desktop shortcuts that start the local server and open the web UI in your browser
 - Ships **without** models over 1 GB, generated outputs or caches. Open **Models** in the app to download what you need on that machine
 - Uninstalls cleanly from Windows Settings → Apps
 

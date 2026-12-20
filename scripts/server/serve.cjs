@@ -815,7 +815,7 @@ function getGpuInfo() {
     try {
       const stdout = execSync(
         'powershell -NoProfile -Command "Get-CimInstance Win32_VideoController | ForEach-Object { [PSCustomObject]@{ Name = $_.Name; VRAM = [math]::Round($_.AdapterRAM / 1GB, 2) } } | ConvertTo-Json"',
-        { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }
+        { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 8000 }
       ).trim();
       if (stdout) {
         let gpus = [];
@@ -853,7 +853,7 @@ function getGpuInfo() {
     try {
       const output = execSync(
         "powershell -NoProfile -Command \"Get-CimInstance Win32_VideoController | Select-Object -First 1 -ExpandProperty Name\"",
-        { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+        { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 8000 },
       ).trim();
       if (output) {
         cachedGpuInfo = { name: output, vram_gb: 0 };
@@ -1102,34 +1102,39 @@ function hasNpuHardware() {
 
 function detectNpu() {
   if (cachedNpuInfo !== null) return cachedNpuInfo;
-  cachedNpuInfo = { detected: false, vendor: null, name: null };
-  
+  // The probe runs as a child process so a slow PowerShell / PnP query never blocks
+  // the server. Callers get a "pending" answer until the async result lands.
+  cachedNpuInfo = { detected: false, vendor: null, name: null, pending: true };
+  const finish = (info) => { cachedNpuInfo = info; };
+
   if (osPlatform === "win32") {
-    try {
-      const output = execSync(
-        'powershell -NoProfile -Command "Get-PnpDevice | Where-Object { $_.FriendlyName -match \'Intel.*NPU\' -or $_.FriendlyName -match \'Neural\' } | Select-Object -First 1 FriendlyName"',
-        { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }
-      ).trim();
-      if (output && output.includes("NPU")) {
-        cachedNpuInfo = { detected: true, vendor: "intel", name: output.trim() };
-      }
-    } catch (_) {}
+    execFile(
+      "powershell",
+      ["-NoProfile", "-Command", "Get-PnpDevice | Where-Object { $_.FriendlyName -match 'Intel.*NPU' -or $_.FriendlyName -match 'Neural' } | Select-Object -First 1 FriendlyName"],
+      { encoding: "utf8", timeout: 4000, windowsHide: true },
+      (_error, stdout) => {
+        const output = String(stdout || "").trim();
+        finish(output && output.includes("NPU")
+          ? { detected: true, vendor: "intel", name: output }
+          : { detected: false, vendor: null, name: null });
+      },
+    );
   } else if (osPlatform === "linux") {
-    try {
-      const output = execSync("lspci | grep -i 'neural\|npu' || true", {
-        encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000
-      }).trim();
-      if (output) {
-        const isIntel = output.toLowerCase().includes("intel");
-        cachedNpuInfo = { 
-          detected: true, 
-          vendor: isIntel ? "intel" : "unknown", 
-          name: output.split("\n")[0].trim() 
-        };
-      }
-    } catch (_) {}
+    execFile(
+      "sh",
+      ["-c", "lspci | grep -i 'neural\\|npu' || true"],
+      { encoding: "utf8", timeout: 4000 },
+      (_error, stdout) => {
+        const output = String(stdout || "").trim();
+        finish(output
+          ? { detected: true, vendor: output.toLowerCase().includes("intel") ? "intel" : "unknown", name: output.split("\n")[0].trim() }
+          : { detected: false, vendor: null, name: null });
+      },
+    );
+  } else {
+    // macOS: Apple Silicon Neural Engine is part of the SoC, not a separate NPU device
+    finish({ detected: false, vendor: null, name: null });
   }
-  // macOS: Apple Silicon Neural Engine is part of the SoC, not a separate NPU device
   return cachedNpuInfo;
 }
 
@@ -8304,6 +8309,21 @@ async function getLlmfitRecommendations(useCase = "chat", limit = 10) {
 });
 
 server.timeout = 0; // Disable socket timeout for large model uploads/downloads
+
+// One-time warm-up of the slow hardware probes (PowerShell/WMI and backend device
+// queries). They are cached afterwards, so paying for them before the port opens
+// keeps the UI responsive instead of freezing on its first requests.
+const warmStartedAt = Date.now();
+try {
+  getGpuInfo();
+  detectNpu();
+  getHardwareSpecs();
+  getTelemetry();
+  // /api/health reads backend options, which probes the remaining GPU backends.
+  getBackendOptions();
+} catch (_) {}
+const warmMs = Date.now() - warmStartedAt;
+if (warmMs > 250) console.log(`  [startup] hardware probes warmed in ${warmMs} ms`);
 
 // Local-only by default: the UI has no login. Set HAVOK_HOST=0.0.0.0 to share it on your network.
 server.listen(PORT_FRONTEND, process.env.HAVOK_HOST || process.env.UAIS_HOST || "127.0.0.1", () => {
