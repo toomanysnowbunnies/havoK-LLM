@@ -51,3 +51,9 @@ installer/dist/
 .DS_Store
 ._*
 Thumbs.db
+
+# Local-only assets and install sources
+INSTALL SEPERATE/
+app/frontend/.agents/
+app/frontend/.active_modules_os
+.github/FUNDING.yml
