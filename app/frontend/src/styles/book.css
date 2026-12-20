@@ -1,0 +1,147 @@
+/* Audiobook screen: long-form text import and narration */
+
+.book-page .page-column {
+  gap: 16px;
+}
+
+.book-subtitle {
+  margin: 4px 0 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.9rem;
+}
+
+.book-drop {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px dashed var(--border-color);
+  border-radius: 16px;
+  background: var(--md-sys-color-surface);
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.book-drop.is-over {
+  border-color: var(--md-sys-color-primary, #ff4a1f);
+  background: color-mix(in srgb, var(--md-sys-color-primary, #ff4a1f) 6%, var(--md-sys-color-surface));
+}
+
+.book-drop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.book-drop-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+}
+
+.book-drop-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.book-file-input {
+  display: none;
+}
+
+.book-textarea {
+  width: 100%;
+  min-height: 220px;
+  max-height: 46vh;
+  resize: vertical;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--md-sys-color-surface-container-low, var(--md-sys-color-surface));
+  color: var(--md-sys-color-on-surface);
+  font: inherit;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.book-textarea:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--md-sys-color-on-surface) 30%, transparent);
+}
+
+.book-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.8rem;
+}
+
+.book-meta-danger {
+  color: var(--md-sys-color-error, #d93025);
+  font-weight: 600;
+}
+
+.book-composer .chat-composer-inner {
+  gap: 8px;
+}
+
+.book-title-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 2px 4px;
+}
+
+.book-title-input::placeholder {
+  color: var(--md-sys-color-outline);
+}
+
+.book-options {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.book-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--sidebar-active, var(--md-sys-color-surface-variant));
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.book-select {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  max-width: 160px;
+}
+
+.book-speed {
+  width: 110px;
+  accent-color: var(--md-sys-color-primary, #ff4a1f);
+}
+
+.book-speed-value {
+  min-width: 42px;
+  text-align: right;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-on-surface);
+}
