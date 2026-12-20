@@ -24,4 +24,3 @@ There is no native window any more: the app is the local web UI, opened in the b
 - Keep the app portable: no global installs, everything under the project folder.
 - Models over 1 GB are not committed or bundled in installers; they are downloaded in-app or from Hugging Face.
 - Build the frontend after UI changes and verify the screen in a browser before calling it done.
-- After any major change: rebuild the artifacts (frontend, portable package, and the Windows installer when it changed), replace the GitHub Release asset with the latest portable archive, and note the release update in the final summary. The Windows installer is too large for browser automation - tell the user to drag it into the release when it needs updating.
