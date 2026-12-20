@@ -24,7 +24,7 @@ SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-LicenseFile={#Root}\LICENSE
+LicenseFile={#Root}\EULA.txt
 MinVersion=10.0
 
 [Tasks]
