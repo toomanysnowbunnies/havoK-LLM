@@ -241,6 +241,11 @@ const TTS_VOICES = [
   { id: "ef_dora", name: "Dora", language: "es", gender: "Female", recommended: true },
   { id: "em_alex", name: "Alex", language: "es", gender: "Male", recommended: false },
   { id: "em_santa", name: "Santa", language: "es", gender: "Male", recommended: false },
+  // Character personas: a real Kokoro voice plus speed/pitch shaping. They are
+  // impressions, not clones - the worker resamples the audio to shift the pitch.
+  { id: "am_morgan", name: "Morgan Freeman-ish", language: "en-us", gender: "Male", persona: true, preset: { voice: "am_onyx", speed: 0.9, pitch: 0.86 } },
+  { id: "am_spongebob", name: "SpongeBob-ish", language: "en-us", gender: "Male", persona: true, preset: { voice: "am_puck", speed: 1.18, pitch: 1.42 } },
+  { id: "am_patrick", name: "Patrick Star-ish", language: "en-us", gender: "Male", persona: true, preset: { voice: "am_echo", speed: 0.85, pitch: 0.9 } },
 ];
 // Spanish voice packs are plain float32 style vectors kept next to the TTS manifests.
 const TTS_VOICES_DIR = path.join(TTS_MODELS, "voices");
@@ -2547,35 +2552,39 @@ function synthesizeTts(text, options = {}) {
     }
     const model = resolveTtsModel(options.model || ttsSettings.model);
     const language = options.language === "es" ? "es" : "en";
+    const wantsSpanish = language === "es";
     let voice = String(options.voice || ttsSettings.voice || "af_heart");
     // Voice and language have to agree: Spanish text spoken with an English voice (or the reverse)
     // sounds wrong, so fall back to the language's recommended voice.
-    const requested = TTS_VOICES.find((item) => item.id === voice);
-    const wantsSpanish = language === "es";
+    let requested = TTS_VOICES.find((item) => item.id === voice);
     if (!requested || (requested.language === "es") !== wantsSpanish) {
-      voice = TTS_VOICES.find((item) => (item.language === "es") === wantsSpanish && item.recommended)?.id
+      voice = TTS_VOICES.find((item) => (item.language === "es") === wantsSpanish && item.recommended && !item.preset)?.id
         || TTS_VOICES.find((item) => (item.language === "es") === wantsSpanish)?.id
         || "af_heart";
+      requested = TTS_VOICES.find((item) => item.id === voice);
     }
-    const voiceInfo = TTS_VOICES.find((item) => item.id === voice) || { id: voice, name: voice };
+    const voiceInfo = requested || { id: voice, name: voice };
+    // Personas are entries in the voice list that speak with a base voice plus speed/pitch shaping.
+    const persona = voiceInfo.preset || null;
+    const engineVoice = persona ? persona.voice : voice;
     let voicePath = null;
     if (wantsSpanish) {
-      voicePath = path.join(TTS_VOICES_DIR, `${voice}.bin`);
+      voicePath = path.join(TTS_VOICES_DIR, `${engineVoice}.bin`);
       if (!fs.existsSync(voicePath)) {
-        reject(new Error(`The Spanish voice pack for "${voice}" is missing. Restore app/tts-models/voices/${voice}.bin and try again.`));
+        reject(new Error(`The Spanish voice pack for "${engineVoice}" is missing. Restore app/tts-models/voices/${engineVoice}.bin and try again.`));
         return;
       }
     }
-    const speed = Math.max(0.5, Math.min(2, Number(options.speed) || ttsSettings.speed || 1));
+    const speed = persona ? Number(persona.speed) || 1 : Math.max(0.5, Math.min(2, Number(options.speed) || ttsSettings.speed || 1));
     // Pitch is a post-process on the generated audio (character presets use it); 1 = untouched.
-    const pitch = Math.max(0.5, Math.min(2, Number(options.pitch) || 1));
+    const pitch = persona ? Number(persona.pitch) || 1 : Math.max(0.5, Math.min(2, Number(options.pitch) || 1));
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
     const tempWav = path.join(TTS_OUTPUTS, `.tts-${stamp}.wav`);
     const payload = {
       text: cleanedText,
       modelId: model.modelId || "onnx-community/Kokoro-82M-v1.0-ONNX",
       dtype: model.dtype || "q8",
-      voice,
+      voice: engineVoice,
       voicePath,
       language,
       speed,

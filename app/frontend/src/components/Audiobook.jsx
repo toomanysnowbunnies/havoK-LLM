@@ -6,7 +6,6 @@ import {
   LoaderCircle,
   Pause,
   Play,
-  Sparkles,
   Square,
   Trash2,
   Upload,
@@ -43,29 +42,19 @@ const FALLBACK_VOICES = [
 
 const SETTINGS_KEY = "bookSettings";
 
-// Character presets: a base voice plus speed and pitch shaping. They are impressions,
-// not clones - pitch is applied by speaking slower/faster in Kokoro and resampling.
-const VOICE_PRESETS = [
-  { id: "natural", label: "Natural", speed: 1, pitch: 1, voice: null },
-  { id: "morgan", label: "Deep narrator (Morgan Freeman-ish)", speed: 0.9, pitch: 0.86, voice: { en: "am_onyx", es: "em_alex" } },
-  { id: "spongebob", label: "SpongeBob-ish", speed: 1.18, pitch: 1.42, voice: { en: "am_puck", es: "em_santa" } },
-  { id: "patrick", label: "Patrick Star-ish", speed: 0.85, pitch: 0.9, voice: { en: "am_echo", es: "em_santa" } },
-];
-
 function readBookSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
     return {
       language: saved.language === "es" ? "es" : "en",
       speed: Math.min(2, Math.max(0.5, Number(saved.speed) || 1)),
-      preset: VOICE_PRESETS.some((preset) => preset.id === saved.preset) ? saved.preset : "natural",
       voiceByLanguage: {
         en: saved.voiceByLanguage?.en || "af_heart",
         es: saved.voiceByLanguage?.es || "ef_dora",
       },
     };
   } catch (_) {
-    return { language: "en", speed: 1, preset: "natural", voiceByLanguage: { en: "af_heart", es: "ef_dora" } };
+    return { language: "en", speed: 1, voiceByLanguage: { en: "af_heart", es: "ef_dora" } };
   }
 }
 
@@ -182,20 +171,6 @@ export default function Audiobook({
     updateSettings({ voiceByLanguage: { ...savedSettings.voiceByLanguage, [language]: voiceId } });
   };
 
-  const activePreset = VOICE_PRESETS.find((preset) => preset.id === savedSettings.preset) || VOICE_PRESETS[0];
-  const pitch = activePreset.pitch;
-
-  const applyPreset = (presetId) => {
-    const preset = VOICE_PRESETS.find((item) => item.id === presetId) || VOICE_PRESETS[0];
-    updateSettings({
-      preset: preset.id,
-      speed: preset.speed,
-      ...(preset.voice
-        ? { voiceByLanguage: { ...savedSettings.voiceByLanguage, [language]: preset.voice[language] } }
-        : {}),
-    });
-  };
-
   const refresh = useCallback(async () => {
     const [nextStatus, nextModels] = await Promise.all([getTtsStatus(), listTtsModels()]);
     setStatus(nextStatus);
@@ -284,7 +259,6 @@ export default function Audiobook({
         language,
         voice: selectedVoice,
         speed,
-        pitch,
         model: selectedModel,
       });
       setSessionClips((prev) => [output, ...prev]);
@@ -659,20 +633,6 @@ export default function Audiobook({
             />
             <div className="chat-composer-toolbar">
               <div className="chat-composer-toolbar-left book-options">
-                <label className="book-select-wrap" title="Character preset">
-                  <Sparkles size={15} aria-hidden="true" />
-                  <select
-                    className="book-select"
-                    value={activePreset.id}
-                    onChange={(event) => applyPreset(event.target.value)}
-                    disabled={generating}
-                    aria-label="Character preset"
-                  >
-                    {VOICE_PRESETS.map((preset) => (
-                      <option key={preset.id} value={preset.id}>{preset.label}</option>
-                    ))}
-                  </select>
-                </label>
                 <label className="book-select-wrap" title="Voice">
                   <User size={15} aria-hidden="true" />
                   <select
