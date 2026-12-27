@@ -8,6 +8,7 @@ import TextChat from "./components/TextChat";
 import SpeechTranscriber from "./components/SpeechTranscriber";
 import TextToSpeech from "./components/TextToSpeech";
 import Audiobook from "./components/Audiobook";
+import ExtrasStudio from "./components/ExtrasStudio";
 import Sentinel from "./components/Sentinel";
 import { cleanupCandidates, formatBytes, getCleanupCandidates, getDiagnostics, getHardwareSpecs, getHealth, getTelemetry, getBackendOptions, getBackendStatus, listGeneratedOutputs, listLlmConversations, saveLlmConversation, deleteLlmConversation, listSpeechTranscriptions, deleteSpeechTranscription, listTtsOutputs, deleteTtsOutput } from "./services/api";
 import "./App.css";
@@ -20,11 +21,26 @@ const ROUTE_TO_TAB = {
   transcribe: "speech",
   voice: "tts",
   audiobook: "audiobook",
+  extras: "extras",
   sentinel: "sentinel",
   models: "models",
   settings: "settings",
 };
 const TAB_TO_ROUTE = Object.fromEntries(Object.entries(ROUTE_TO_TAB).map(([route, tab]) => [tab, route]));
+
+// One plain-English line per screen, shown under the top bar so nobody has to
+// guess what a section does. Keep each to a single short sentence.
+const TAB_DESCRIPTIONS = {
+  chat: ["Chat", "Talk with a local text model (GGUF) loaded on this PC. Nothing you type leaves the machine."],
+  generator: ["Images", "Create or edit pictures with a local image model: pick a model, describe the picture, press Generate."],
+  speech: ["Transcribe", "Turn a recording (or your microphone) into text with Whisper. The audio never leaves this PC."],
+  tts: ["Voice", "Type text and hear it read aloud in a choice of voices (Kokoro). Clips are saved to play or download."],
+  audiobook: ["Audiobook", "Turn a whole book into spoken audio: paste text or drop in a PDF/TXT, pick a voice, press Narrate."],
+  extras: ["Studio Extras", "Extra bundled apps — ComfyUI for node-based image and video workflows, plus two voice-cloning studios. Each tool opens as its own app."],
+  sentinel: ["Sentinel", "A security briefing: the latest actively exploited vulnerabilities, with an optional spoken summary."],
+  models: ["Models", "Download, import, link or delete the model files the other screens need. Big models are downloaded here, not bundled in the app."],
+  settings: ["Settings", "App preferences and defaults, plus system checks and safe cleanup. Settings here rarely need changing."],
+};
 
 function readRoute() {
   const [route, id] = window.location.hash.replace(/^#\/?/, "").split("/");
@@ -786,6 +802,12 @@ function App() {
         />
         )}
 
+        {showTopBar && TAB_DESCRIPTIONS[activeTab] && (
+          <p className="section-intro">
+            <strong>{TAB_DESCRIPTIONS[activeTab][0]}.</strong> {TAB_DESCRIPTIONS[activeTab][1]}
+          </p>
+        )}
+
         {/* Dynamic Workspace Container */}
         <div style={{ display: activeTab === "generator" ? "flex" : "none", flex: 1, flexDirection: "column", overflow: "hidden" }}>
           <Generator
@@ -884,6 +906,10 @@ function App() {
             onDeleteOutput={handleDeleteTtsOutput}
             ttsSettings={ttsSettings}
           />
+        </div>
+
+        <div style={{ display: activeTab === "extras" ? "flex" : "none", flex: 1, flexDirection: "column", overflow: "hidden" }}>
+          <ExtrasStudio showAlert={showAlert} />
         </div>
 
         <div style={{ display: activeTab === "sentinel" ? "flex" : "none", flex: 1, flexDirection: "column", overflow: "hidden" }}>

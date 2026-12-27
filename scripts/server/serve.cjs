@@ -12,6 +12,7 @@ const path     = require("path");
 const { spawn, spawnSync, execSync, exec, execFile } = require("child_process");
 const { comprehensiveWebSearch } = require("../search/core");
 const { detectModelKindCached } = require("./model-kind.cjs");
+const extrasManager = require("./extras.cjs");
 
 // HTTP keep-alive agent for llama-server (eliminates TCP handshake per request)
 const llmHttpAgent = new http.Agent({
@@ -39,7 +40,7 @@ let PORT_LLM = PREFERRED_LLM_PORT;
 let PORT_SPEECH = PREFERRED_SPEECH_PORT;
 let PORT_TTS = PREFERRED_TTS_PORT;
 const MAX_JSON_BODY_BYTES = 64 * 1024 * 1024;
-const SERVER_BUILD = "text-image-v1";
+const SERVER_BUILD = "text-image-v2";
 const ROOT    = path.join(__dirname, "..", "..");
 const DIST    = path.join(ROOT, "app", "dist");
 const TOOLS   = path.join(ROOT, "app", "tools");
@@ -6686,6 +6687,33 @@ const server = http.createServer(async (req, res) => {
     return json(res, 200, await getHealth());
   }
 
+  // ── Bundled extras (ComfyUI + voice studios in extras/) ───────────────────
+  if (req.url === "/api/extras/status" && req.method === "GET") {
+    return json(res, 200, extrasManager.getExtrasStatus());
+  }
+
+  if (req.url === "/api/extras/start" && req.method === "POST") {
+    try {
+      const body = await readJsonBody(req, res);
+      if (!body) return;
+      const tool = extrasManager.startTool(String(body.tool || ""), body);
+      return json(res, 200, { ok: true, tool });
+    } catch (err) {
+      return json(res, 400, { ok: false, error: err.message });
+    }
+  }
+
+  if (req.url === "/api/extras/stop" && req.method === "POST") {
+    try {
+      const body = await readJsonBody(req, res);
+      if (!body) return;
+      const tool = extrasManager.stopTool(String(body.tool || ""));
+      return json(res, 200, { ok: true, tool });
+    } catch (err) {
+      return json(res, 400, { ok: false, error: err.message });
+    }
+  }
+
   // GET /api/diagnostics
   if (req.url === "/api/diagnostics" && req.method === "GET") {
     return json(res, 200, {
@@ -8353,5 +8381,5 @@ server.listen(PORT_FRONTEND, process.env.HAVOK_HOST || process.env.UAIS_HOST || 
 });
 
 // Graceful shutdown
-process.on("SIGINT",  async () => { await killBackend(); await killOpenVinoWorker(); await killLlm(); await stopSpeech(); await stopTts(); process.exit(0); });
-process.on("SIGTERM", async () => { await killBackend(); await killOpenVinoWorker(); await killLlm(); await stopSpeech(); await stopTts(); process.exit(0); });
+process.on("SIGINT",  async () => { extrasManager.stopAllTools(); await killBackend(); await killOpenVinoWorker(); await killLlm(); await stopSpeech(); await stopTts(); process.exit(0); });
+process.on("SIGTERM", async () => { extrasManager.stopAllTools(); await killBackend(); await killOpenVinoWorker(); await killLlm(); await stopSpeech(); await stopTts(); process.exit(0); });

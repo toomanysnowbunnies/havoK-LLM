@@ -52,6 +52,12 @@ installer/dist/
 ._*
 Thumbs.db
 
+# Bundled Studio Extras: separate programs (each keeps its own license),
+# fetched by scripts/setup/setup-extras.ps1 and shipped in the Windows zip.
+# havoK's own integration code lives in scripts/server/extras.cjs,
+# scripts/extras-patches/ and the frontend - those stay tracked.
+extras/
+
 # Local-only assets and install sources
 INSTALL SEPERATE/
 app/frontend/.agents/

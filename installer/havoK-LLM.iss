@@ -2,7 +2,7 @@
 ; Build with: "C:\Users\Admin\AppData\Local\Programs\Inno Setup 7\ISCC.exe" installer\havoK-LLM.iss
 
 #define AppName "havoK LLM"
-#define AppVersion "1.0.1"
+#define AppVersion "1.1.0"
 #define AppPublisher "havoK"
 #define Root ".."
 
@@ -41,6 +41,11 @@ Source: "{#Root}\assets\*"; DestDir: "{app}\assets"; Flags: ignoreversion recurs
 ; Server, workers, setup/repair scripts
 Source: "{#Root}\scripts\*"; DestDir: "{app}\scripts"; Excludes: "tests\*,__pycache__\*"; Flags: ignoreversion recursesubdirs createallsubdirs
 
+; NOTE: the Studio Extras payloads (extras\comfyui, extras\voicestudio-app, ...)
+; are separate programs and are NOT in this installer - they ship in the
+; portable Windows zip. Installed users run scripts\setup\setup-extras.ps1
+; once to fetch them into extras\ (the Extras screen detects what is missing).
+;
 ; App payload. Models over 1 GB, generated outputs and caches are left out on purpose:
 ; the app re-downloads models from the Models screen when needed.
 Source: "{#Root}\app\*"; DestDir: "{app}\app"; \

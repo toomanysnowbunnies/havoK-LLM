@@ -1,5 +1,5 @@
 import React, { memo, useMemo, useRef, useState, useEffect } from "react";
-import { Image, Box, Mic, Settings, Trash2, AudioLines, SquarePen, PanelLeftClose, Search, X, ChevronRight, BookOpen, ShieldAlert } from "lucide-react";
+import { Image, Box, Mic, Settings, Trash2, AudioLines, SquarePen, PanelLeftClose, Search, X, ChevronRight, BookOpen, ShieldAlert, Workflow } from "lucide-react";
 import BrandMark from "./BrandMark";
 
 const SIDEBAR_MIN = 200;
@@ -259,6 +259,7 @@ function Sidebar({
     { tab: "speech", label: "Transcribe", Icon: Mic },
     { tab: "tts", label: "Voice", Icon: AudioLines },
     { tab: "audiobook", label: "Audiobook", Icon: BookOpen },
+    { tab: "extras", label: "Extras", Icon: Workflow },
     { tab: "sentinel", label: "Sentinel", Icon: ShieldAlert },
     { tab: "models", label: "Models", Icon: Box },
   ];

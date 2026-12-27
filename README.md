@@ -5,7 +5,7 @@
 <h1 align="center">havoK LLM</h1>
 
 <p align="center">
-  <strong>A premium, zero-configuration AI studio and offline GUI for Stable Diffusion (Image Generation), LLMs (Chat), Whisper (Speech-to-Text), Kokoro (Text-to-Speech) and long-form Audiobook narration. Powered by hardware-accelerated GPU and NPU execution on Windows, Linux, and macOS.</strong>
+  <strong>A premium, zero-configuration AI studio and offline GUI for Stable Diffusion (Image Generation), LLMs (Chat), Whisper (Speech-to-Text), Kokoro (Text-to-Speech), long-form Audiobook narration — plus a Studio Extras section bundling ComfyUI and two local voice-cloning studios. Powered by hardware-accelerated GPU and NPU execution on Windows, Linux, and macOS.</strong>
 </p>
 
 <p align="center">
@@ -20,6 +20,7 @@
 * [What is havoK LLM?](#what-is-havok-llm)
 * [Key Features](#key-features)
 * [Audiobook Studio](#audiobook-studio)
+* [Studio Extras](#studio-extras)
 * [Workspace & Engine Architecture](#workspace-architecture)
 * [Supported Models](#supported-models)
 * [Folder Architecture](#folder-architecture)
@@ -44,6 +45,7 @@ It unifies five major local AI capabilities into one high-performance desktop in
 3. **🎙️ Speech-to-Text (Whisper):** Transcribe voice recordings and speech to text in real-time with an integrated `whisper.cpp` engine.
 4. **🗣️ Text-to-Speech (Kokoro TTS):** Convert text into highly natural, lifelike vocal audio offline using the `Kokoro-82M` ONNX model, in English or Spanish.
 5. **📚 Audiobook Studio:** Dump a whole book, PDF or pasted chapter and turn it into spoken audio, in English or Spanish, with long documents streamed safely to disk.
+6. **🧩 Studio Extras:** One extra section bundling [ComfyUI](https://github.com/comfyanonymous/ComfyUI) for node-based image/video workflows and two voice-cloning studios ([Local Voice Studio](https://github.com/JordiCorbilla/local-voice-studio) and [VoiceStudio](https://github.com/debpalash/voicestudio)) — each launched from havoK, all living in the same folder.
 
 ---
 
@@ -56,6 +58,7 @@ It unifies five major local AI capabilities into one high-performance desktop in
 *   **Live Performance Monitor:** Track CPU, RAM, GPU, and VRAM utilization in real-time directly inside the web UI.
 *   **Local Output Gallery:** Saves generated images side-by-side with prompt parameters and metadata JSON files.
 *   **Bilingual Narration:** English and Spanish voices, with PDF/TXT/MD import for audiobooks.
+*   **Studio Extras:** ComfyUI (node workflows) and two local voice-cloning studios in their own section, with start/stop, status and short how-to notes on each card. Every screen also shows a one-line description at the top, so new users never have to guess what a section does.
 
 ---
 
@@ -71,6 +74,19 @@ The **Audiobook** screen turns long documents into listenable audio:
 
 > [!NOTE]
 > Audiobook output is PCM WAV (24 kHz mono). An hour of audio is roughly 170 MB, so long books make large files. Generation speed depends on your CPU: Kokoro runs on CPU through ONNX.
+
+---
+
+## <a id="studio-extras"></a>🧩 Studio Extras
+
+The **Extras** screen bundles three complete local apps in the top-level `extras/` folder. havoK starts and stops them for you; each keeps its own license and runs as its own program.
+
+*   **🎛️ ComfyUI** — node-based image/video workflows (ControlNet, upscaling, inpainting, animation). Start it (GPU or CPU), then use it in the browser at `127.0.0.1:8188`. Its models live in `extras/comfyui/ComfyUI/models/` and are separate from havoK's own Images models.
+*   **🎙️ Local Voice Studio** — clone a voice from a short recording: create a profile, upload a clean reference clip, add its exact transcript, then generate speech in that voice (Qwen3-TTS recommended; XTTS v2 fallback). The web page and profiles work out of the box; the multi-GB voice engine is a one-time optional install (see `docs/extras.md`).
+*   **🎚️ VoiceStudio** — the full desktop voice studio by debpalash: voice cloning and design, video dubbing, dictation, transcription and audiobooks in 646 languages. **Start** opens the desktop app in its own window.
+*   **🔊 ffmpeg** — a bundled static ffmpeg/ffprobe (`extras/ffmpeg/`) so Local Voice Studio can process uploaded clips with no system install.
+
+On a new computer, run `scripts\setup\setup-extras.ps1` once — it installs anything missing (and is safe to re-run). The portable Windows zip already contains all of it. Details: [`docs/extras.md`](docs/extras.md).
 
 ---
 
@@ -137,6 +153,12 @@ havoK-LLM/
 ├── LICENSE                    # MIT Open Source License
 ├── .gitignore                 # Excludes models and output images from version control
 ├── README.md                  # Detailed system documentation
+├── extras/                    # Studio Extras payloads (separate programs, fetched by setup-extras.ps1)
+│   ├── comfyui/               #   ComfyUI portable (its own Python + models folders)
+│   ├── local-voice-studio/    #   Voice-cloning web app (React + FastAPI)
+│   ├── voicestudio/           #   VoiceStudio source clone
+│   ├── voicestudio-app/       #   VoiceStudio official Windows build (installed)
+│   └── ffmpeg/                #   Static ffmpeg/ffprobe for clip uploads
 ├── assets/
 │   └── branding/logo/         # havoK skull mark and app icon
 ├── installer/                 # Inno Setup script + portable Linux/macOS packaging
@@ -182,7 +204,11 @@ Build (or grab) **`installer/dist/havoK-LLM-Setup-<version>.exe`** and run it on
 - Ships **without** models over 1 GB, generated outputs or caches. Open **Models** in the app to download what you need on that machine
 - Uninstalls cleanly from Windows Settings → Apps
 
-The installer is built with Inno Setup from `installer/havoK-LLM.iss`.
+The installer is built with Inno Setup from `installer/havoK-LLM.iss`. It deliberately leaves the multi-GB Studio Extras payloads out — after installing, run `scripts\setup\setup-extras.ps1` once to fetch them into `extras\` (the **Extras** screen shows exactly what is installed).
+
+### Moving everything to another computer (Windows zip)
+
+Build **`installer/dist/havoK-LLM-<version>-windows.zip`** with `node installer/portable/make-windows-zip.mjs`. Unzip it anywhere, run `windows.bat`, and open the **Extras** screen. The zip contains havoK plus all of `extras/` (ComfyUI's Python, both voice studios, ffmpeg), but — like the installer — no model weights and no generated outputs, so it stays as small as possible: copy or download your models on the new machine (`app/models/`, `extras/comfyui/ComfyUI/models/checkpoints/`, …).
 
 ### Linux & macOS (portable package)
 
@@ -388,3 +414,5 @@ Then restart the app with `./linux.sh` (Linux) or `./mac.sh` (macOS).
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file.
 
 havoK LLM is built on open-source foundations (MIT License), and bundles [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) (MIT License), [llama.cpp](https://github.com/ggml-org/llama.cpp), [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) and [phonemizer](https://github.com/xenova/phonemizer.js) (eSpeak NG). Model weights are subject to their respective creators' licenses.
+
+The Studio Extras tools are separate programs launched by havoK, each under its own license (kept in their folders): [ComfyUI](https://github.com/comfyanonymous/ComfyUI) (GPL-3.0), [Local Voice Studio](https://github.com/JordiCorbilla/local-voice-studio) (MIT), [VoiceStudio](https://github.com/debpalash/voicestudio) (AGPL-3.0), plus static ffmpeg builds (BtbN). See [`docs/extras.md`](docs/extras.md).

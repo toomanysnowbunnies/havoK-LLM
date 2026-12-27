@@ -9,7 +9,7 @@ export const isTauri = () => {
 // Cached hardware specs
 let cachedSpecs = null;
 let cachedBackendPort = null;
-export const EXPECTED_SERVER_BUILD = "text-image-v1";
+export const EXPECTED_SERVER_BUILD = "text-image-v2";
 
 export const isLocalServerMode = () => {
   if (typeof window === "undefined") return false;
@@ -838,6 +838,31 @@ export async function getSecurityCve(cveId) {
 export async function getSecuritySystem() {
   const res = await fetch("/api/security/system");
   return await readJsonResponse(res, "The local server returned invalid system information.");
+}
+
+// Bundled extras in extras/ (ComfyUI + the two voice studios). Each tool is
+// detected, launched and stopped by the local server; see scripts/server/extras.cjs.
+export async function getExtrasStatus() {
+  const res = await fetch("/api/extras/status");
+  return await readJsonResponse(res, "The local server returned invalid extras status.");
+}
+
+export async function startExtraTool(tool, options = {}) {
+  const res = await fetch("/api/extras/start", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ tool, ...options }),
+  });
+  return await readJsonResponse(res, "The local server could not start that tool.");
+}
+
+export async function stopExtraTool(tool) {
+  const res = await fetch("/api/extras/stop", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ tool }),
+  });
+  return await readJsonResponse(res, "The local server could not stop that tool.");
 }
 
 // The clock of the machine running the server - the authoritative time source.

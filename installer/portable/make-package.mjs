@@ -30,6 +30,7 @@ const skipFrontend = (source) => !/[\\/](node_modules|\.agents)([\\/]|$)/.test(s
 
 for (const file of ["README.md", "LICENSE", "linux.sh", "mac.sh", "windows.bat"]) copy(file);
 copy("assets");
+copy("docs");
 copy("scripts");
 copy("app/dist");
 copy("app/frontend", skipFrontend);

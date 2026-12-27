@@ -15,6 +15,9 @@
 - `app/tts-runtime` - portable Kokoro TTS runtime (`kokoro-js`, `espeak-ng`).
 - `installer/havoK-LLM.iss` - Inno Setup script for the Windows installer (web UI).
 - `installer/portable/make-package.mjs` - Linux/macOS portable package builder.
+- `installer/portable/make-windows-zip.mjs` - Windows “move to another computer” zip builder (havoK + all of `extras/`, minus model weights and user data).
+- `scripts/server/extras.cjs` - Studio Extras manager: detects/launches/stops the tools in `extras/` (`/api/extras/*`). The Extras screen is `app/frontend/src/components/ExtrasStudio.jsx`.
+- `extras/` - bundled separate programs (ComfyUI portable, Local Voice Studio, VoiceStudio source + installed build, static ffmpeg). Gitignored payloads fetched by `scripts/setup/setup-extras.ps1`; each keeps its own license (GPL/MIT/AGPL) — never merge their code into havoK. HavoK-side fixes for Local Voice Studio live in `scripts/extras-patches/` (applied by the setup script). See `docs/extras.md`.
 
 There is no native window any more: the app is the local web UI, opened in the browser. `windows.bat` (or the installed shortcut) starts the server and opens `http://localhost:1420`.
 

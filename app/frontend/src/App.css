@@ -4655,6 +4655,19 @@ body,
   outline-offset: 2px;
 }
 
+/* Slim per-section description strip shown above every workspace (App.jsx). */
+.section-intro {
+  padding: 8px 24px 0;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.section-intro strong {
+  color: var(--md-sys-color-on-surface);
+}
+
 /* Beta credit at the bottom of the sidebar */
 .sidebar-credit {
   margin: 10px 0 0;
